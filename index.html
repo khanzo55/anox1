@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14243b">
+<meta name="description" content="Anox - Laboratory Data Analysis">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Anox | تحلیل داده‌های آزمایشگاهی</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23218fdb%27/%3E%3Cpath d=%27M12 49V14M12 49H53M17 40l10-11 9 6 14-19%27 fill=%27none%27 stroke=%27white%27 stroke-width=%274%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--navy:#14243b;--blue:#218fdb;--blue2:#eaf5ff;--ink:#24364b;--muted:#75859a;--line:#e4ebf3;--bg:#f3f6fb;--green:#16845b;--orange:#e99a36;--red:#c13d3d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:19px 16px 25px;border-radius:0 0 25px 25px;box-shadow:0 8px 25px #14243b20}
+.topbar{max-width:980px;margin:auto;display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:14px;background:var(--blue);display:grid;place-items:center;font-size:26px;font-weight:bold}.brand{font-size:21px;font-weight:bold;letter-spacing:1px}.subtitle{font-size:11px;color:#b9c9dc;margin-top:5px}
+main{max-width:980px;margin:22px auto;padding:0 14px 35px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:19px;margin-bottom:15px;box-shadow:0 5px 18px #233c5909}
+h2{font-size:16px;margin:0 0 13px}.note{font-size:12px;color:var(--muted);line-height:1.9;margin:-4px 0 15px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}.section-head h2{margin:0}
+.btn{border:0;border-radius:11px;padding:11px 15px;font-family:inherit;font-weight:bold;cursor:pointer}.btn-primary{background:var(--blue);color:white;box-shadow:0 4px 12px #218fdb28}.btn-primary:hover{background:#167bc1}.btn-light{background:var(--blue2);color:#176eaf}.btn-danger{background:#fff0f0;color:var(--red)}.btn-small{padding:8px 10px;font-size:12px}.actions{display:flex;gap:9px;flex-wrap:wrap}.actions .btn-primary{flex:1;min-width:180px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px}table{width:100%;border-collapse:collapse;min-width:360px}th,td{padding:10px;text-align:center;border-bottom:1px solid #edf1f6}th{background:#f5f8fc;color:#62748a;font-size:12px;font-weight:normal}td{font-size:13px}tr:last-child td{border-bottom:0}.data-input{width:100%;max-width:180px;padding:10px 8px;border:1px solid #dce5ef;border-radius:9px;background:#fbfdff;text-align:center;direction:ltr;font:15px Arial;color:var(--ink);outline:none}.data-input:focus,.predict-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2997e31a}.row-number{color:#8a99aa;font-weight:bold}.remove-row{border:0;background:#fff0f0;color:var(--red);border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:17px}
+.error{display:none;margin-top:12px;padding:11px 13px;background:#fff1f1;color:var(--red);border-radius:10px;font-size:12px;line-height:1.8}.hidden{display:none!important}
+.equation{background:var(--navy);color:#fff;border-radius:15px;padding:18px;text-align:center;margin-bottom:13px}.equation small{display:block;color:#b9c9dc;font-size:12px;margin-bottom:9px}.equation strong{font: bold 25px Arial,sans-serif;direction:ltr;display:block;overflow-wrap:anywhere}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.metric{background:#f2f7fc;border-radius:13px;padding:13px 9px;text-align:center;min-width:0}.metric-label{font-size:11px;color:var(--muted);margin-bottom:8px}.metric-value{font:bold 17px Arial,sans-serif;color:#176eaf;direction:ltr;overflow-wrap:anywhere}
+.chart-wrap{height:340px;position:relative;direction:ltr}.subhead{font-size:13px;font-weight:bold;margin:0 0 12px}.residual-table td,.residual-table th{padding:9px 6px;font-size:12px}.residual-table{min-width:470px}.positive{color:var(--green)}.negative{color:var(--red)}
+.predict-row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.predict-field{flex:1;min-width:145px}.predict-field label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}.predict-input{width:100%;padding:12px;border:1px solid #dce5ef;border-radius:10px;direction:ltr;text-align:center;font:16px Arial;outline:none}.prediction{background:var(--blue2);color:#176eaf;border-radius:11px;padding:13px 15px;min-width:140px;text-align:center;flex:1}.prediction small{display:block;font-size:11px;margin-bottom:6px}.prediction strong{font: bold 19px Arial;direction:ltr}
+.footer{text-align:center;color:#98a5b4;font-size:11px;padding:10px}.tip{font-size:11px;color:#7b899a;line-height:1.8;margin-top:10px}
+@media(max-width:650px){main{margin-top:15px;padding-left:10px;padding-right:10px}.card{padding:15px}.metrics{grid-template-columns:repeat(2,1fr)}.chart-wrap{height:285px}.equation strong{font-size:21px}.section-head{align-items:flex-start}.actions .btn{flex:1}}
+</style>
+</head>
+<body>
+<header><div class="topbar"><div class="logo" aria-label="Anox chart icon"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M5 4v23h23" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/><path d="M8 21l6-7 5 4 8-11" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="21" r="1.7" fill="white"/><circle cx="14" cy="14" r="1.7" fill="white"/><circle cx="19" cy="18" r="1.7" fill="white"/><circle cx="27" cy="7" r="1.7" fill="white"/></svg></div><div><div class="brand">Anox</div><div class="subtitle">LABORATORY DATA ANALYSIS · تحلیل داده‌های آزمایشگاهی</div></div></div></header>
+<main>
+<section class="card">
+ <div class="section-head"><h2>ورود داده‌های آزمایش</h2><button class="btn btn-light btn-small" id="addRow">＋ افزودن نقطه</button></div>
+ <div class="table-wrap"><table><thead><tr><th>ردیف</th><th>مقدار X</th><th>مقدار Y</th><th>حذف</th></tr></thead><tbody id="dataRows"></tbody></table></div>
+ <div class="actions" style="margin-top:15px"><button class="btn btn-primary" id="calculateBtn">محاسبه رگرسیون و رسم نمودار</button><button class="btn btn-light" id="sampleBtn">داده نمونه</button><button class="btn btn-light" id="clearBtn">پاک کردن</button></div>
+ <div class="error" id="error"></div>
+</section>
+<section class="card hidden" id="results">
+ <h2>نتایج تحلیل</h2>
+ <div class="equation"><small>معادله خط برازش‌شده</small><strong id="equationText">y = mx + b</strong></div>
+ <div class="metrics">
+  <div class="metric"><div class="metric-label">شیب خط (m)</div><div class="metric-value" id="slope">—</div></div>
+  <div class="metric"><div class="metric-label">عرض از مبدأ (b)</div><div class="metric-value" id="intercept">—</div></div>
+  <div class="metric"><div class="metric-label">ضریب تعیین (R²)</div><div class="metric-value" id="r2">—</div></div>
+  <div class="metric"><div class="metric-label">خطای ریشه میانگین مربعات (RMSE)</div><div class="metric-value" id="rmse">—</div></div>
+ </div>
+</section>
+<section class="card hidden" id="chartCard"><div class="section-head"><h2>نمودار پراکندگی و خط برازش</h2><button class="btn btn-light btn-small" id="downloadChart">ذخیره نمودار</button></div><div class="chart-wrap"><canvas id="chart"></canvas></div></section>
+<section class="card hidden" id="residualCard"><div class="section-head"><h2>جدول تحلیل نقاط</h2><button class="btn btn-light btn-small" id="exportCsv">خروجی CSV</button></div><div class="table-wrap"><table class="residual-table"><thead><tr><th>نقطه</th><th>X</th><th>Y واقعی</th><th>Y پیش‌بینی</th><th>باقیمانده</th></tr></thead><tbody id="residualRows"></tbody></table></div></section>
+<section class="card hidden" id="predictCard"><h2>پیش‌بینی مقدار Y</h2><div class="predict-row"><div class="predict-field"><label for="predictX">مقدار X</label><input class="predict-input" type="number" step="any" id="predictX" placeholder="مثلاً 4.5"></div><button class="btn btn-primary" id="predictBtn">محاسبه Y</button><div class="prediction"><small>مقدار پیش‌بینی‌شده Y</small><strong id="predictY">—</strong></div></div></section>
+<div class="footer">Created by Ashkan</div>
+</main>
+<script>
+let chartInstance=null,lastAnalysis=null;
+const $=id=>document.getElementById(id);
+function fmt(v){if(Math.abs(v)<1e-12)v=0;return Number(v.toPrecision(8)).toString()}
+function addRow(x='',y=''){
+ const body=$('dataRows'),index=body.children.length+1,tr=document.createElement('tr');
+ tr.innerHTML=`<td class="row-number">${index}</td><td><input class="data-input x-value" type="number" step="any" placeholder="X${index}" value="${x}"></td><td><input class="data-input y-value" type="number" step="any" placeholder="Y${index}" value="${y}"></td><td><button class="remove-row" type="button" title="حذف ردیف" aria-label="حذف ردیف">×</button></td>`;
+ tr.querySelector('.remove-row').addEventListener('click',()=>{if(body.children.length<=2){showError('حداقل دو نقطه برای محاسبه خط لازم است.');return}tr.remove();renumberRows();hideError()});body.appendChild(tr);renumberRows();
+}
+function renumberRows(){[...$('dataRows').children].forEach((tr,i)=>{tr.querySelector('.row-number').textContent=i+1;tr.querySelector('.x-value').placeholder='X'+(i+1);tr.querySelector('.y-value').placeholder='Y'+(i+1)})}
+function showError(msg){$('error').textContent=msg;$('error').style.display='block'}function hideError(){$('error').style.display='none'}
+function hideResults(){['results','chartCard','residualCard','predictCard'].forEach(id=>$(id).classList.add('hidden'));lastAnalysis=null;if(chartInstance){chartInstance.destroy();chartInstance=null}}
+function calculate(){hideError();const rows=[...$('dataRows').children];const points=[];
+ for(let i=0;i<rows.length;i++){const xr=rows[i].querySelector('.x-value').value.trim(),yr=rows[i].querySelector('.y-value').value.trim();if(xr===''&&yr==='')continue;if(xr===''||yr===''||!Number.isFinite(Number(xr))||!Number.isFinite(Number(yr))){showError(`مقادیر X و Y در ردیف ${i+1} را کامل و به‌صورت عددی وارد کنید.`);return}points.push({x:Number(xr),y:Number(yr),index:i+1})}
+ if(points.length<2){showError('برای محاسبه رگرسیون حداقل دو جفت داده لازم است.');return}
+ const n=points.length,meanX=points.reduce((s,p)=>s+p.x,0)/n,meanY=points.reduce((s,p)=>s+p.y,0)/n;
+ const sxx=points.reduce((s,p)=>s+(p.x-meanX)**2,0),sxy=points.reduce((s,p)=>s+(p.x-meanX)*(p.y-meanY),0),syy=points.reduce((s,p)=>s+(p.y-meanY)**2,0);
+ if(sxx===0){showError('تمام مقادیر X یکسان هستند؛ شیب خط قابل محاسبه نیست.');return}
+ const m=sxy/sxx,b=meanY-m*meanX;const analysed=points.map(p=>({...p,predicted:m*p.x+b,residual:p.y-(m*p.x+b)}));
+ const ssRes=analysed.reduce((s,p)=>s+p.residual**2,0),r2=syy===0?(ssRes<1e-12?1:0):1-ssRes/syy,rmse=Math.sqrt(ssRes/n),r=syy===0?NaN:sxy/Math.sqrt(sxx*syy);
+ lastAnalysis={points:analysed,m,b,r2,rmse,r,meanX,meanY};
+ $('equationText').textContent=`y = ${fmt(m)}x ${b<0?'−':'+'} ${fmt(Math.abs(b))}`;$('slope').textContent=fmt(m);$('intercept').textContent=fmt(b);$('r2').textContent=fmt(r2);$('rmse').textContent=fmt(rmse);
+ $('residualRows').innerHTML=analysed.map(p=>`<tr><td>${p.index}</td><td>${fmt(p.x)}</td><td>${fmt(p.y)}</td><td>${fmt(p.predicted)}</td><td class="${p.residual>=0?'positive':'negative'}">${fmt(p.residual)}</td></tr>`).join('');
+ ['results','chartCard','residualCard','predictCard'].forEach(id=>$(id).classList.remove('hidden'));drawChart(analysed,m,b);$('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function drawChart(points,m,b){const minX=Math.min(...points.map(p=>p.x)),maxX=Math.max(...points.map(p=>p.x)),pad=(maxX-minX)*.12||1;const line=[{x:minX-pad,y:m*(minX-pad)+b},{x:maxX+pad,y:m*(maxX+pad)+b}];if(chartInstance)chartInstance.destroy();chartInstance=new Chart($('chart'),{type:'scatter',data:{datasets:[{label:'نقاط آزمایش',data:points,backgroundColor:'#218fdb',borderColor:'#fff',borderWidth:2,pointRadius:6,pointHoverRadius:8},{label:'خط رگرسیون',data:line,showLine:true,pointRadius:0,borderColor:'#e99a36',borderWidth:2.5}]},options:{responsive:true,maintainAspectRatio:false,parsing:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,padding:17,font:{family:'Tahoma'}}},tooltip:{callbacks:{label:c=>`X: ${fmt(c.parsed.x)} | Y: ${fmt(c.parsed.y)}`}}},scales:{x:{type:'linear',title:{display:true,text:'X',font:{family:'Arial'}},grid:{color:'#edf1f6'}},y:{title:{display:true,text:'Y',font:{family:'Arial'}},grid:{color:'#edf1f6'}}}}})}
+$('addRow').addEventListener('click',()=>{addRow();hideError()});$('calculateBtn').addEventListener('click',calculate);
+$('sampleBtn').addEventListener('click',()=>{ $('dataRows').innerHTML='';[[1,5],[2,7]].forEach(p=>addRow(p[0],p[1]));hideError();hideResults()});
+$('clearBtn').addEventListener('click',()=>{ $('dataRows').innerHTML='';for(let i=0;i<2;i++)addRow();hideError();hideResults()});
+$('predictBtn').addEventListener('click',()=>{if(!lastAnalysis)return;const raw=$('predictX').value.trim();if(raw===''||!Number.isFinite(Number(raw))){showError('یک مقدار عددی برای X پیش‌بینی وارد کنید.');return}hideError();const x=Number(raw),y=lastAnalysis.m*x+lastAnalysis.b;$('predictY').textContent=fmt(y);const min=Math.min(...lastAnalysis.points.map(p=>p.x)),max=Math.max(...lastAnalysis.points.map(p=>p.x));if(x<min||x>max)$('predictY').title='این مقدار خارج از محدوده داده‌هاست (برون‌یابی).'});
+$('downloadChart').addEventListener('click',()=>{if(chartInstance){const a=document.createElement('a');a.href=chartInstance.toBase64Image();a.download='Anox-chart.png';a.click()}});
+$('exportCsv').addEventListener('click',()=>{if(!lastAnalysis)return;const lines=[['Point','X','Y actual','Y predicted','Residual'],...lastAnalysis.points.map(p=>[p.index,p.x,p.y,p.predicted,p.residual])];const csv='\uFEFF'+lines.map(r=>r.join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Anox-results.csv';a.click();URL.revokeObjectURL(url)});
+for(let i=0;i<2;i++)addRow();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); }
+</script>
+</body>
+</html>
