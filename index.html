@@ -44,7 +44,7 @@ h2{font-size:16px;margin:0 0 13px}.note{font-size:12px;color:var(--muted);line-h
 <p class="note">برای شروع، یکی از ابزارهای تحلیل داده را انتخاب کنید.</p>
 <div class="tool-grid">
 <button class="tool-card" id="openRegression" type="button"><div class="tool-icon"><svg viewBox="0 0 32 32" width="28" height="28"><path d="M5 4v23h23M8 21l6-7 5 4 8-11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Linear Regression</h3><p>رگرسیون خطی، محاسبه معادله، شیب، R² و RMSE، رسم نمودار و پیش‌بینی مقدار Y.</p></button>
-<button class="tool-card" id="openYield" type="button"><div class="tool-icon"><svg viewBox="0 0 32 32" width="28" height="28"><path d="M5 4v23h23M8 23l7-7 5 2 7-11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="16" r="2" fill="currentColor"/><circle cx="27" cy="7" r="2" fill="currentColor"/></svg></div><h3>Yield Analysis</h3><p>ورود نقاط نمودار، تعیین مختصات Yield، انتخاب یک نقطه و محاسبه شیب بین دو نقطه.</p></button>
+<button class="tool-card" id="openYield" type="button"><div class="tool-icon"><svg viewBox="0 0 32 32" width="28" height="28"><path d="M5 4v23h23M8 23l7-7 5 2 7-11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="16" r="2" fill="currentColor"/><circle cx="27" cy="7" r="2" fill="currentColor"/></svg></div><h3>Yield Analysis</h3><p>محاسبه شیب تمام نقاط نسبت به مختصات Yield و نمایش تغییرات شیب در نمودار.</p></button>
 </div>
 </section>
 
@@ -67,24 +67,35 @@ h2{font-size:16px;margin:0 0 13px}.note{font-size:12px;color:var(--muted);line-h
 <div class="section-head"><button class="btn btn-light btn-small backHome">← بازگشت به منو</button><span class="note">Yield Analysis</span></div>
 <section class="card">
 <div class="section-head"><h2>ورود نقاط نمودار</h2><button class="btn btn-light btn-small" id="addYieldRow">＋ افزودن نقطه</button></div>
-<p class="note">مختصات نقاط نمودار را وارد کنید. سپس مختصات Yield را وارد کرده و نقطه‌ای از جدول را برای محاسبه شیب انتخاب کنید.</p>
-<div class="table-wrap"><table><thead><tr><th>ردیف</th><th>مقدار X</th><th>مقدار Y</th><th>انتخاب</th><th>حذف</th></tr></thead><tbody id="yieldRows"></tbody></table></div>
+<p class="note">مختصات تمام نقاط را وارد کنید. سپس مختصات Yield را مشخص کنید تا شیب هر نقطه نسبت به نقطه Yield به‌صورت جداگانه محاسبه شود.</p>
+<div class="table-wrap"><table><thead><tr><th>ردیف</th><th>مقدار X</th><th>مقدار Y</th><th>حذف</th></tr></thead><tbody id="yieldRows"></tbody></table></div>
 <div class="card" style="margin:14px 0 0;background:#f8fbff;box-shadow:none">
 <h2>مختصات نقطه Yield</h2><div class="yield-controls">
 <div class="predict-field"><label for="yieldX">Yield X</label><input class="predict-input" id="yieldX" type="number" step="any" placeholder="مقدار X"></div>
 <div class="predict-field"><label for="yieldY">Yield Y</label><input class="predict-input" id="yieldY" type="number" step="any" placeholder="مقدار Y"></div>
 </div>
-<div class="tip">شیب از رابطه اختلاف Y تقسیم بر اختلاف X بین نقطه Yield و نقطه انتخاب‌شده محاسبه می‌شود.</div>
+<div class="tip">برای هر نقطه، شیب خطی که آن نقطه را به نقطه Yield وصل می‌کند محاسبه می‌شود. نقاطی که X آن‌ها با X نقطه Yield برابر باشد، شیب تعریف‌نشده دارند.</div>
 </div>
-<div class="actions" style="margin-top:15px"><button class="btn btn-primary" id="calculateYield">محاسبه شیب و رسم نمودار</button><button class="btn btn-light" id="yieldSample">داده نمونه</button><button class="btn btn-light" id="clearYield">پاک کردن</button></div><div class="error" id="yieldError"></div>
+<div class="actions" style="margin-top:15px"><button class="btn btn-primary" id="calculateYield">محاسبه شیب تمام نقاط</button><button class="btn btn-light" id="yieldSample">داده نمونه</button><button class="btn btn-light" id="clearYield">پاک کردن</button></div><div class="error" id="yieldError"></div>
 </section>
-<section class="card hidden" id="yieldResult"><h2>نتیجه تحلیل Yield</h2><div class="metrics">
-<div class="metric"><div class="metric-label">شیب بین دو نقطه</div><div class="metric-value" id="yieldSlope">—</div></div>
-<div class="metric"><div class="metric-label">نقطه انتخاب‌شده</div><div class="metric-value" id="selectedPoint">—</div></div>
-<div class="metric"><div class="metric-label">اختلاف X</div><div class="metric-value" id="deltaX">—</div></div>
-<div class="metric"><div class="metric-label">اختلاف Y</div><div class="metric-value" id="deltaY">—</div></div>
-</div><div class="equation" style="margin-top:13px"><small>رابطه محاسبه شیب</small><strong id="yieldFormula">m = ΔY / ΔX</strong></div></section>
-<section class="card hidden" id="yieldChartCard"><div class="section-head"><h2>نمودار Yield</h2><button class="btn btn-light btn-small" id="downloadYieldChart">ذخیره نمودار</button></div><div class="chart-wrap"><canvas id="yieldChart"></canvas></div></section>
+<section class="card hidden" id="yieldResult">
+<h2>نتایج محاسبه شیب تمام نقاط</h2>
+<div class="metrics">
+<div class="metric"><div class="metric-label">تعداد نقاط بررسی‌شده</div><div class="metric-value" id="yieldPointCount">—</div></div>
+<div class="metric"><div class="metric-label">شیب‌های قابل محاسبه</div><div class="metric-value" id="yieldValidCount">—</div></div>
+<div class="metric"><div class="metric-label">میانگین شیب‌ها</div><div class="metric-value" id="yieldAverageSlope">—</div></div>
+<div class="metric"><div class="metric-label">مختصات Yield</div><div class="metric-value" id="yieldCoordinate">—</div></div>
+</div>
+<div class="equation" style="margin-top:13px"><small>رابطه محاسبه شیب برای هر نقطه</small><strong>mᵢ = (Yᵧᵢₑₗd − Yᵢ) / (Xᵧᵢₑₗd − Xᵢ)</strong></div>
+<div class="section-head" style="margin-top:18px"><h2>جدول شیب هر نقطه</h2><button class="btn btn-light btn-small" id="exportYieldCsv">خروجی CSV</button></div>
+<div class="table-wrap"><table><thead><tr><th>نقطه</th><th>X</th><th>Y</th><th>ΔX تا Yield</th><th>ΔY تا Yield</th><th>شیب (m)</th><th>وضعیت</th></tr></thead><tbody id="yieldSlopeRows"></tbody></table></div>
+<p class="note" id="yieldTableNote" style="margin-top:10px"></p>
+</section>
+<section class="card hidden" id="yieldChartCard">
+<div class="section-head"><h2>نمودار تابع تغییرات شیب</h2><button class="btn btn-light btn-small" id="downloadYieldChart">ذخیره نمودار</button></div>
+<p class="note">محور افقی مقدار X هر نقطه و محور عمودی شیب محاسبه‌شده نسبت به نقطه Yield است.</p>
+<div class="chart-wrap"><canvas id="yieldChart"></canvas></div>
+</section>
 </section>
 <div class="footer">Created by Ashkan</div>
 </main>
@@ -131,41 +142,122 @@ $('downloadChart').addEventListener('click',()=>{if(chartInstance){const a=docum
 $('exportCsv').addEventListener('click',()=>{if(!lastAnalysis)return;const lines=[['Point','X','Y actual','Y predicted','Residual'],...lastAnalysis.points.map(p=>[p.index,p.x,p.y,p.predicted,p.residual])],csv='\uFEFF'+lines.map(r=>r.join(',')).join('\n'),blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Anox-regression-results.csv';a.click();URL.revokeObjectURL(url)});
 for(let i=0;i<2;i++)addRow();
 
-/* Yield Analysis: slope between Yield coordinate and the selected entered point */
-function addYieldRow(x='',y='',selected=false){
+/* Yield Analysis: calculate the slope from EVERY point to the Yield coordinate */
+let lastYieldAnalysis = null;
+
+function addYieldRow(x='',y=''){
  const body=$('yieldRows'),idx=body.children.length+1,tr=document.createElement('tr');
- tr.innerHTML=`<td class="row-number">${idx}</td><td><input class="data-input yx-value" type="number" step="any" placeholder="X${idx}" value="${x}"></td><td><input class="data-input yy-value" type="number" step="any" placeholder="Y${idx}" value="${y}"></td><td><input type="radio" name="yieldPoint" class="yield-select" aria-label="انتخاب نقطه ${idx}" ${selected?'checked':''}></td><td><button class="remove-row" type="button" title="حذف ردیف">×</button></td>`;
- tr.querySelector('.remove-row').addEventListener('click',()=>{if(body.children.length<=2){showYieldError('حداقل دو نقطه در جدول وارد کنید.');return}tr.remove();renumberYieldRows();hideYieldError()});body.appendChild(tr);renumberYieldRows();
+ tr.innerHTML=`<td class="row-number">${idx}</td><td><input class="data-input yx-value" type="number" step="any" placeholder="X${idx}" value="${x}"></td><td><input class="data-input yy-value" type="number" step="any" placeholder="Y${idx}" value="${y}"></td><td><button class="remove-row" type="button" title="حذف ردیف">×</button></td>`;
+ tr.querySelector('.remove-row').addEventListener('click',()=>{if(body.children.length<=2){showYieldError('حداقل دو نقطه در جدول وارد کنید.');return}tr.remove();renumberYieldRows();hideYieldError()});
+ body.appendChild(tr);renumberYieldRows();
 }
-function renumberYieldRows(){[...$('yieldRows').children].forEach((tr,i)=>{tr.querySelector('.row-number').textContent=i+1;tr.querySelector('.yx-value').placeholder='X'+(i+1);tr.querySelector('.yy-value').placeholder='Y'+(i+1);tr.querySelector('.yield-select').setAttribute('aria-label','انتخاب نقطه '+(i+1))})}
-function showYieldError(msg){$('yieldError').textContent=msg;$('yieldError').style.display='block'}function hideYieldError(){$('yieldError').style.display='none'}
-function hideYieldResults(){['yieldResult','yieldChartCard'].forEach(id=>$(id).classList.add('hidden'));if(yieldChartInstance){yieldChartInstance.destroy();yieldChartInstance=null}}
+function renumberYieldRows(){
+ [...$('yieldRows').children].forEach((tr,i)=>{
+  tr.querySelector('.row-number').textContent=i+1;
+  tr.querySelector('.yx-value').placeholder='X'+(i+1);
+  tr.querySelector('.yy-value').placeholder='Y'+(i+1);
+ });
+}
+function showYieldError(msg){$('yieldError').textContent=msg;$('yieldError').style.display='block'}
+function hideYieldError(){$('yieldError').style.display='none'}
+function hideYieldResults(){
+ ['yieldResult','yieldChartCard'].forEach(id=>$(id).classList.add('hidden'));
+ if(yieldChartInstance){yieldChartInstance.destroy();yieldChartInstance=null}
+ lastYieldAnalysis=null;
+}
 function calculateYield(){
- hideYieldError();const rawX=$('yieldX').value.trim(),rawY=$('yieldY').value.trim();
- if(rawX===''||rawY===''||!Number.isFinite(Number(rawX))||!Number.isFinite(Number(rawY))){showYieldError('مختصات X و Y نقطه Yield را به‌صورت عددی وارد کنید.');return}
- const yieldPoint={x:Number(rawX),y:Number(rawY)},rows=[...$('yieldRows').children],points=[];
- for(let i=0;i<rows.length;i++){const xr=rows[i].querySelector('.yx-value').value.trim(),yr=rows[i].querySelector('.yy-value').value.trim();if(xr===''&&yr==='')continue;if(xr===''||yr===''||!Number.isFinite(Number(xr))||!Number.isFinite(Number(yr))){showYieldError(`مقادیر X و Y در ردیف ${i+1} را کامل و عددی وارد کنید.`);return}points.push({x:Number(xr),y:Number(yr),index:i+1,selected:rows[i].querySelector('.yield-select').checked})}
- if(points.length<2){showYieldError('حداقل دو نقطه معتبر در جدول وارد کنید.');return}
- const chosen=points.find(p=>p.selected);if(!chosen){showYieldError('یکی از نقاط جدول را برای محاسبه شیب انتخاب کنید.');return}
- const dx=yieldPoint.x-chosen.x,dy=yieldPoint.y-chosen.y;if(dx===0){showYieldError('اختلاف X دو نقطه صفر است؛ شیب تعریف‌نشده خواهد بود.');return}
- const slope=dy/dx;
- $('yieldSlope').textContent=fmt(slope);$('selectedPoint').textContent=`(${fmt(chosen.x)}, ${fmt(chosen.y)})`;$('deltaX').textContent=fmt(dx);$('deltaY').textContent=fmt(dy);
- $('yieldFormula').textContent=`m = (${fmt(yieldPoint.y)} − ${fmt(chosen.y)}) / (${fmt(yieldPoint.x)} − ${fmt(chosen.x)}) = ${fmt(slope)}`;
- $('yieldResult').classList.remove('hidden');$('yieldChartCard').classList.remove('hidden');drawYieldChart(points,yieldPoint,chosen);$('yieldResult').scrollIntoView({behavior:'smooth',block:'start'});
+ hideYieldError();
+ const rawX=$('yieldX').value.trim(),rawY=$('yieldY').value.trim();
+ if(rawX===''||rawY===''||!Number.isFinite(Number(rawX))||!Number.isFinite(Number(rawY))){
+  showYieldError('مختصات X و Y نقطه Yield را به‌صورت عددی وارد کنید.');return;
+ }
+ const yieldPoint={x:Number(rawX),y:Number(rawY)};
+ const rows=[...$('yieldRows').children],points=[];
+ for(let i=0;i<rows.length;i++){
+  const xr=rows[i].querySelector('.yx-value').value.trim();
+  const yr=rows[i].querySelector('.yy-value').value.trim();
+  if(xr===''&&yr==='')continue;
+  if(xr===''||yr===''||!Number.isFinite(Number(xr))||!Number.isFinite(Number(yr))){
+   showYieldError(`مقادیر X و Y در ردیف ${i+1} را کامل و عددی وارد کنید.`);return;
+  }
+  points.push({x:Number(xr),y:Number(yr),index:i+1});
+ }
+ if(points.length<1){showYieldError('حداقل یک نقطه معتبر وارد کنید.');return}
+
+ const results=points.map(p=>{
+  const dx=yieldPoint.x-p.x,dy=yieldPoint.y-p.y;
+  return {...p,dx,dy,slope:dx===0?null:dy/dx,status:dx===0?'تعریف‌نشده':'قابل محاسبه'};
+ });
+ const valid=results.filter(p=>p.slope!==null);
+ const average=valid.length?valid.reduce((sum,p)=>sum+p.slope,0)/valid.length:null;
+ lastYieldAnalysis={yieldPoint,results};
+
+ $('yieldPointCount').textContent=String(results.length);
+ $('yieldValidCount').textContent=String(valid.length);
+ $('yieldAverageSlope').textContent=average===null?'—':fmt(average);
+ $('yieldCoordinate').textContent=`(${fmt(yieldPoint.x)}, ${fmt(yieldPoint.y)})`;
+
+ $('yieldSlopeRows').innerHTML=results.map(p=>`
+  <tr>
+   <td>نقطه ${p.index}</td>
+   <td>${fmt(p.x)}</td>
+   <td>${fmt(p.y)}</td>
+   <td>${fmt(p.dx)}</td>
+   <td>${fmt(p.dy)}</td>
+   <td>${p.slope===null?'—':fmt(p.slope)}</td>
+   <td>${p.status}</td>
+  </tr>`).join('');
+ $('yieldTableNote').textContent=valid.length===results.length
+  ? 'شیب تمام نقاط با موفقیت محاسبه شد.'
+  : `${results.length-valid.length} نقطه به دلیل برابر بودن X آن با X نقطه Yield، شیب تعریف‌نشده دارد و در نمودار نمایش داده نمی‌شود.`;
+
+ $('yieldResult').classList.remove('hidden');
+ $('yieldChartCard').classList.remove('hidden');
+ drawYieldChart(results,yieldPoint);
+ $('yieldResult').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function drawYieldChart(points,yieldPoint,chosen){
+function drawYieldChart(results,yieldPoint){
  if(yieldChartInstance)yieldChartInstance.destroy();
- yieldChartInstance=new Chart($('yieldChart'),{type:'scatter',data:{datasets:[
- {label:'نقاط نمودار',data:points,backgroundColor:'#218fdb',borderColor:'#fff',borderWidth:2,pointRadius:6},
- {label:'نقطه Yield',data:[yieldPoint],backgroundColor:'#16845b',borderColor:'#fff',borderWidth:2,pointRadius:8},
- {label:'نقطه انتخاب‌شده',data:[chosen],backgroundColor:'#e99a36',borderColor:'#fff',borderWidth:2,pointRadius:8},
- {label:'خط بین دو نقطه',data:[{x:chosen.x,y:chosen.y},{x:yieldPoint.x,y:yieldPoint.y}],showLine:true,pointRadius:0,borderColor:'#e99a36',borderWidth:2.5}
- ]},options:{responsive:true,maintainAspectRatio:false,parsing:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,padding:14,font:{family:'Tahoma'}}},tooltip:{callbacks:{label:c=>`X: ${fmt(c.parsed.x)} | Y: ${fmt(c.parsed.y)}`}}},scales:{x:{type:'linear',title:{display:true,text:'X'},grid:{color:'#edf1f6'}},y:{title:{display:true,text:'Y'},grid:{color:'#edf1f6'}}}}});
+ const valid=[...results].filter(p=>p.slope!==null).sort((a,b)=>a.x-b.x);
+ const slopeData=valid.map(p=>({x:p.x,y:p.slope,point:p.index,originalY:p.y}));
+ yieldChartInstance=new Chart($('yieldChart'),{
+  type:'scatter',
+  data:{datasets:[
+   {label:'تغییرات شیب نسبت به X',data:slopeData,showLine:true,backgroundColor:'#218fdb',borderColor:'#218fdb',borderWidth:2.5,pointRadius:6,pointHoverRadius:8,tension:0},
+   {label:'خط مبنای شیب صفر',data:valid.length?[{x:Math.min(...valid.map(p=>p.x)),y:0},{x:Math.max(...valid.map(p=>p.x)),y:0}]:[],showLine:true,pointRadius:0,borderColor:'#aab5c4',borderDash:[5,5],borderWidth:1}
+  ]},
+  options:{
+   responsive:true,maintainAspectRatio:false,parsing:false,
+   plugins:{
+    legend:{position:'bottom',labels:{usePointStyle:true,padding:14,font:{family:'Tahoma'}}},
+    tooltip:{callbacks:{label:c=>{
+     const p=c.raw;
+     return `نقطه ${p.point??''} | X: ${fmt(p.x)} | شیب: ${fmt(p.y)}`;
+    }}}
+   },
+   scales:{
+    x:{type:'linear',title:{display:true,text:'مقدار X نقاط'},grid:{color:'#edf1f6'}},
+    y:{title:{display:true,text:'شیب (m)'},grid:{color:'#edf1f6'}}
+   }
+  }
+ });
+}
+function exportYieldCsv(){
+ if(!lastYieldAnalysis)return;
+ const headers=['Point','X','Y','Delta X to Yield','Delta Y to Yield','Slope','Status'];
+ const lines=[headers,...lastYieldAnalysis.results.map(p=>[
+  `Point ${p.index}`,p.x,p.y,p.dx,p.dy,p.slope===null?'':p.slope,p.status
+ ])];
+ const csv='\uFEFF'+lines.map(row=>row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='Anox-yield-slopes.csv';a.click();URL.revokeObjectURL(url);
 }
 $('addYieldRow').addEventListener('click',()=>{addYieldRow();hideYieldError()});$('calculateYield').addEventListener('click',calculateYield);
-$('yieldSample').addEventListener('click',()=>{$('yieldRows').innerHTML='';[[1,2],[2,4],[3,5]].forEach((p,i)=>addYieldRow(p[0],p[1],i===0));$('yieldX').value=4;$('yieldY').value=8;hideYieldError();hideYieldResults()});
+$('yieldSample').addEventListener('click',()=>{$('yieldRows').innerHTML='';[[1,2],[2,4],[3,5]].forEach(p=>addYieldRow(p[0],p[1]));$('yieldX').value=4;$('yieldY').value=8;hideYieldError();hideYieldResults()});
 $('clearYield').addEventListener('click',()=>{$('yieldRows').innerHTML='';for(let i=0;i<2;i++)addYieldRow();$('yieldX').value='';$('yieldY').value='';hideYieldError();hideYieldResults()});
-$('downloadYieldChart').addEventListener('click',()=>{if(yieldChartInstance){const a=document.createElement('a');a.href=yieldChartInstance.toBase64Image();a.download='Anox-yield-chart.png';a.click()}});
+$('downloadYieldChart').addEventListener('click',()=>{if(yieldChartInstance){const a=document.createElement('a');a.href=yieldChartInstance.toBase64Image();a.download='Anox-yield-slope-function.png';a.click()}});
+$('exportYieldCsv').addEventListener('click',exportYieldCsv);
 for(let i=0;i<2;i++)addYieldRow();
 
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
