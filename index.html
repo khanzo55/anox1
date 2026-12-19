@@ -30,6 +30,8 @@ h2{font-size:16px;margin:0 0 13px}.note{font-size:12px;color:var(--muted);line-h
 .predict-row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.predict-field{flex:1;min-width:145px}.predict-field label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}.predict-input{width:100%;padding:12px;border:1px solid #dce5ef;border-radius:10px;direction:ltr;text-align:center;font:16px Arial;outline:none}.prediction{background:var(--blue2);color:#176eaf;border-radius:11px;padding:13px 15px;min-width:140px;text-align:center;flex:1}.prediction small{display:block;font-size:11px;margin-bottom:6px}.prediction strong{font:bold 19px Arial;direction:ltr}
 .tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.tool-card{border:1px solid var(--line);border-radius:16px;padding:22px;background:#fff;text-align:right;cursor:pointer;transition:.18s;min-height:175px}.tool-card:hover{border-color:#9bcdf0;transform:translateY(-2px);box-shadow:0 8px 22px #233c5910}.tool-icon{width:45px;height:45px;border-radius:13px;background:var(--blue2);color:#176eaf;display:grid;place-items:center;margin-bottom:15px}.tool-card h3{margin:0 0 8px;font-size:15px;color:var(--ink)}.tool-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.9}
 .footer{text-align:center;color:#98a5b4;font-size:11px;padding:10px}.tip{font-size:11px;color:#7b899a;line-height:1.8;margin-top:10px}.yield-controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.yield-controls .predict-field{max-width:220px}
+#pdfReportBtn{margin-right:auto;white-space:nowrap;font-size:12px}
+@media(max-width:500px){.topbar{flex-wrap:wrap}#pdfReportBtn{margin-right:0;width:100%}}
 @media(max-width:650px){main{margin-top:15px;padding-left:10px;padding-right:10px}.card{padding:15px}.metrics{grid-template-columns:repeat(2,1fr)}.chart-wrap{height:285px}.equation strong{font-size:21px}.section-head{align-items:flex-start}.actions .btn{flex:1}.tool-grid{grid-template-columns:1fr}.tool-card{min-height:145px}}
 </style>
 </head>
@@ -37,6 +39,7 @@ h2{font-size:16px;margin:0 0 13px}.note{font-size:12px;color:var(--muted);line-h
 <header><div class="topbar">
 <div class="logo" aria-label="Anox chart icon"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M5 4v23h23" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/><path d="M8 21l6-7 5 4 8-11" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="21" r="1.7" fill="white"/><circle cx="14" cy="14" r="1.7" fill="white"/><circle cx="19" cy="18" r="1.7" fill="white"/><circle cx="27" cy="7" r="1.7" fill="white"/></svg></div>
 <div><div class="brand">Anox</div><div class="subtitle">LABORATORY DATA ANALYSIS · تحلیل داده‌های آزمایشگاهی</div></div>
+<button class="btn btn-primary" id="pdfReportBtn" type="button">گزارش PDF هر دو بخش</button>
 </div></header>
 <main>
 <section id="homeView" class="card">
@@ -190,7 +193,7 @@ function calculateYield(){
  });
  const valid=results.filter(p=>p.slope!==null);
  const average=valid.length?valid.reduce((sum,p)=>sum+p.slope,0)/valid.length:null;
- lastYieldAnalysis={yieldPoint,results};
+ lastYieldAnalysis={yieldPoint,results,average};
 
  $('yieldPointCount').textContent=String(results.length);
  $('yieldValidCount').textContent=String(valid.length);
@@ -206,7 +209,11 @@ function calculateYield(){
    <td>${fmt(p.dy)}</td>
    <td>${p.slope===null?'—':fmt(p.slope)}</td>
    <td>${p.status}</td>
-  </tr>`).join('');
+  </tr>`).join('') + `
+  <tr style="background:#eaf5ff;font-weight:bold">
+   <td colspan="5">میانگین شیب تمام نقاط معتبر</td>
+   <td colspan="2">${average===null?'—':fmt(average)}</td>
+  </tr>`;
  $('yieldTableNote').textContent=valid.length===results.length
   ? 'شیب تمام نقاط با موفقیت محاسبه شد.'
   : `${results.length-valid.length} نقطه به دلیل برابر بودن X آن با X نقطه Yield، شیب تعریف‌نشده دارد و در نمودار نمایش داده نمی‌شود.`;
@@ -224,6 +231,7 @@ function drawYieldChart(results,yieldPoint){
   type:'scatter',
   data:{datasets:[
    {label:'تغییرات شیب نسبت به X',data:slopeData,showLine:true,backgroundColor:'#218fdb',borderColor:'#218fdb',borderWidth:2.5,pointRadius:6,pointHoverRadius:8,tension:0},
+   {label:'خط میانگین شیب',data:valid.length && lastYieldAnalysis.average!==null?[{x:Math.min(...valid.map(p=>p.x)),y:lastYieldAnalysis.average},{x:Math.max(...valid.map(p=>p.x)),y:lastYieldAnalysis.average}]:[],showLine:true,pointRadius:0,borderColor:'#e99a36',borderDash:[7,5],borderWidth:2.5},
    {label:'خط مبنای شیب صفر',data:valid.length?[{x:Math.min(...valid.map(p=>p.x)),y:0},{x:Math.max(...valid.map(p=>p.x)),y:0}]:[],showLine:true,pointRadius:0,borderColor:'#aab5c4',borderDash:[5,5],borderWidth:1}
   ]},
   options:{
@@ -247,7 +255,7 @@ function exportYieldCsv(){
  const headers=['Point','X','Y','Delta X to Yield','Delta Y to Yield','Slope','Status'];
  const lines=[headers,...lastYieldAnalysis.results.map(p=>[
   `Point ${p.index}`,p.x,p.y,p.dx,p.dy,p.slope===null?'':p.slope,p.status
- ])];
+ ]),['Average Slope','','','','',lastYieldAnalysis.average===null?'':lastYieldAnalysis.average,'میانگین شیب نقاط معتبر']];
  const csv='\uFEFF'+lines.map(row=>row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');
@@ -259,6 +267,41 @@ $('clearYield').addEventListener('click',()=>{$('yieldRows').innerHTML='';for(le
 $('downloadYieldChart').addEventListener('click',()=>{if(yieldChartInstance){const a=document.createElement('a');a.href=yieldChartInstance.toBase64Image();a.download='Anox-yield-slope-function.png';a.click()}});
 $('exportYieldCsv').addEventListener('click',exportYieldCsv);
 for(let i=0;i<2;i++)addYieldRow();
+
+/* Combined printable PDF report: both analyses must have been calculated. */
+function createPdfReport(){
+ if(!lastAnalysis){alert('ابتدا تحلیل Linear Regression را محاسبه کنید.');return}
+ if(!lastYieldAnalysis){alert('ابتدا تحلیل Yield Analysis را محاسبه کنید.');return}
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const regressionImage=chartInstance?chartInstance.toBase64Image():'';
+ const yieldImage=yieldChartInstance?yieldChartInstance.toBase64Image():'';
+ const r=lastAnalysis,y=lastYieldAnalysis;
+ const regressionRows=r.points.map(p=>`<tr><td>${p.index}</td><td>${fmt(p.x)}</td><td>${fmt(p.y)}</td><td>${fmt(p.predicted)}</td><td>${fmt(p.residual)}</td></tr>`).join('');
+ const yieldRows=y.results.map(p=>`<tr><td>${p.index}</td><td>${fmt(p.x)}</td><td>${fmt(p.y)}</td><td>${fmt(p.dx)}</td><td>${fmt(p.dy)}</td><td>${p.slope===null?'—':fmt(p.slope)}</td><td>${esc(p.status)}</td></tr>`).join('')+
+ `<tr class="average"><td colspan="5">میانگین شیب تمام نقاط معتبر</td><td colspan="2">${y.average===null?'—':fmt(y.average)}</td></tr>`;
+ const report=window.open('','_blank');
+ if(!report){alert('مرورگر اجازه باز شدن پنجره گزارش را نداد. لطفاً اجازه Pop-up را برای این سایت فعال کنید و دوباره بزنید.');return}
+ const printReport=()=>{report.focus();report.print()};
+ report.addEventListener('load',()=>setTimeout(printReport,450),{once:true});
+ report.document.open();
+ report.document.write(`<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anox - گزارش تحلیل داده‌ها</title><style>
+ *{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#24364b;margin:0;padding:24px;font-size:11px;line-height:1.8}h1{font-size:21px;color:#14243b;margin:0}h2{font-size:16px;color:#176eaf;margin:24px 0 10px;border-bottom:1px solid #dce5ef;padding-bottom:7px}.sub{color:#75859a;margin:4px 0 18px}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.metric{border:1px solid #e4ebf3;border-radius:8px;padding:9px;text-align:center}.metric span{display:block;color:#75859a;font-size:10px}.metric b{font-size:13px;direction:ltr;display:block}.equation{background:#14243b;color:white;padding:12px;border-radius:8px;text-align:center;font:bold 17px Arial;direction:ltr;margin:10px 0}.table-wrap{width:100%;overflow:visible}table{width:100%;border-collapse:collapse;margin:8px 0 18px}th,td{border:1px solid #dfe6ee;padding:6px;text-align:center;word-break:break-word}th{background:#f1f5fa;color:#4f6278;font-weight:bold}.average td{background:#eaf5ff;font-weight:bold}img{display:block;width:100%;max-height:430px;object-fit:contain;margin:12px auto;border:1px solid #edf1f6;border-radius:8px}.formula{direction:ltr;text-align:center;font:bold 14px Arial;background:#f4f8fc;padding:9px;border-radius:7px}.footer{text-align:center;color:#98a5b4;margin-top:28px}@page{size:A4;margin:13mm}@media print{body{padding:0}.no-print{display:none!important}h2{break-after:avoid}table,img,.summary{break-inside:avoid}section{break-inside:auto}}
+ </style></head><body>
+ <h1>Anox | گزارش تحلیل داده‌های آزمایشگاهی</h1><div class="sub">گزارش یکپارچه Linear Regression و Yield Analysis · تاریخ تهیه: ${esc(new Date().toLocaleDateString('fa-IR'))}</div>
+ <h2>۱. Linear Regression</h2>
+ <div class="equation">y = ${fmt(r.m)}x ${r.b<0?'−':'+'} ${fmt(Math.abs(r.b))}</div>
+ <div class="summary"><div class="metric"><span>شیب (m)</span><b>${fmt(r.m)}</b></div><div class="metric"><span>عرض از مبدأ (b)</span><b>${fmt(r.b)}</b></div><div class="metric"><span>ضریب تعیین (R²)</span><b>${fmt(r.r2)}</b></div><div class="metric"><span>RMSE</span><b>${fmt(r.rmse)}</b></div></div>
+ <h2>جدول داده‌ها و مقادیر پیش‌بینی‌شده</h2><div class="table-wrap"><table><thead><tr><th>نقطه</th><th>X</th><th>Y واقعی</th><th>Y پیش‌بینی</th><th>باقیمانده</th></tr></thead><tbody>${regressionRows}</tbody></table></div>
+ <h2>نمودار رگرسیون خطی</h2>${regressionImage?`<img src="${regressionImage}" alt="نمودار رگرسیون">`:'<p>تصویر نمودار در دسترس نیست.</p>'}
+ <h2>۲. Yield Analysis</h2><div class="formula">mᵢ = (Yyield − Yi) / (Xyield − Xi)</div>
+ <div class="summary"><div class="metric"><span>تعداد نقاط</span><b>${y.results.length}</b></div><div class="metric"><span>شیب‌های معتبر</span><b>${y.results.filter(p=>p.slope!==null).length}</b></div><div class="metric"><span>میانگین شیب</span><b>${y.average===null?'—':fmt(y.average)}</b></div><div class="metric"><span>مختصات Yield</span><b>(${fmt(y.yieldPoint.x)}, ${fmt(y.yieldPoint.y)})</b></div></div>
+ <h2>جدول شیب تمام نقاط</h2><div class="table-wrap"><table><thead><tr><th>نقطه</th><th>X</th><th>Y</th><th>ΔX تا Yield</th><th>ΔY تا Yield</th><th>شیب</th><th>وضعیت</th></tr></thead><tbody>${yieldRows}</tbody></table></div>
+ <h2>نمودار تغییرات شیب و خط میانگین</h2>${yieldImage?`<img src="${yieldImage}" alt="نمودار تغییرات شیب">`:'<p>تصویر نمودار در دسترس نیست.</p>'}
+ <div class="footer">Created by Ashkan · Anox Laboratory Data Analysis</div>
+ </body></html>`);
+ report.document.close();
+}
+$('pdfReportBtn').addEventListener('click',createPdfReport);
 
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
